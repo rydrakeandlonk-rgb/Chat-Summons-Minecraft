@@ -9,6 +9,10 @@ base {
     archivesName = 'spectrum-chat-summons'
 }
 
+repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
+    mavenCentral()
+}
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
