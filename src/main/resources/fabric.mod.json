@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "spectrum_chat_summons",
-  "version": "\u0024{version}",
+  "version": "${version}",
   "name": "Spectrum Chat Summons",
   "description": "Client-side Twitch Channel Point mob summons for Spectrum Minecraft streams.",
   "authors": ["Rydrake & Lonk"],
@@ -16,8 +16,8 @@
     ]
   },
   "depends": {
-    "fabricloader": ">=\u0024{loader_version}",
-    "minecraft": "~\u0024{minecraft_version}",
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "~${minecraft_version}",
     "java": ">=25"
   }
 }
