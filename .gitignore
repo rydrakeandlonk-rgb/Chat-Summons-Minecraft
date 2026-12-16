@@ -1,0 +1,9 @@
+.gradle/
+build/
+run/
+*.iml
+.idea/
+.vscode/
+.DS_Store
+gradle-local.properties
+*.secret
