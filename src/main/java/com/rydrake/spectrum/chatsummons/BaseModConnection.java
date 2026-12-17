@@ -270,6 +270,7 @@ final class BaseModConnection {
                     detail = "No player/world or no enabled mobs were available.";
                 } else {
                     processedInstructionIds.add(instructionId);
+                    if (processedInstructionIds.size() > 100) processedInstructionIds.remove(processedInstructionIds.iterator().next());
                     saveConfig();
                 }
             } catch (Exception exception) {
@@ -323,7 +324,7 @@ final class BaseModConnection {
             if (!credential.isBlank()) config.addProperty("credential", credential);
             if (!broadcasterId.isBlank()) config.addProperty("broadcaster_user_id", broadcasterId);
             JsonArray processed = new JsonArray();
-            processedInstructionIds.stream().limit(100).forEach(processed::add);
+            processedInstructionIds.stream().limit(100).forEach(id -> processed.add(id));
             config.add("processed_instruction_ids", processed);
             Files.writeString(CONFIG, config.toString(), StandardCharsets.UTF_8);
         } catch (Exception exception) {
