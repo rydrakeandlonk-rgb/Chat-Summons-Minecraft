@@ -4,7 +4,7 @@ A client-side Fabric mod for Spectrum stream interactions on Minecraft Java 26.3
 
 ## Current test build
 
-Version `0.1.0-alpha.3` adds the Minecraft-native Control Center pairing screen and shared Spectrum Base Mod connection. The mod uses the existing Control Center Twitch authorisation flow; it does not contain a separate Twitch OAuth client or application secret.
+Version `0.1.0-alpha.5` adds centrally selected shared mob summons while retaining the Minecraft-native Control Center pairing screen and shared Spectrum Base Mod connection. The mod uses the existing Control Center Twitch authorisation flow; it does not contain a separate Twitch OAuth client or application secret.
 
 The current branch build can pair a Minecraft client, maintain its authenticated Base Mod WebSocket connection, and process typed mob-spawn instructions. Full live redemption testing also requires the matching `spectrum-cloudflare` backend changes to be merged and deployed, the Minecraft EventSub readiness flag to be enabled, and the Channel Points reward to be created through Control Center.
 
