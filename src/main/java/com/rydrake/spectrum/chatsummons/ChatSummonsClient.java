@@ -172,7 +172,16 @@ public final class ChatSummonsClient implements ClientModInitializer {
         }
     }
 
-    /** Sends only a locally selected mob command; no Twitch-provided command text is ever executed. */
+    /** Sends a centrally selected mob. Only a validated entity identifier and structured NBT are accepted. */
+    static String executeSummon(Minecraft client, String entity, JsonObject nbt) {
+        if (client.player == null || client.level == null || entity == null ||
+                !ENTITY_ID.matcher(entity).matches()) return null;
+        String snbt = nbt == null || nbt.entrySet().isEmpty() ? "" : " " + toSnbt(nbt);
+        client.player.connection.sendCommand("summon " + entity + " ~ ~1 ~" + snbt);
+        return "Summon command sent: " + entity;
+    }
+
+    /** Local K-key test remains available and uses the bundled editable test pool. */
     static String executeSummon(Minecraft client, boolean announce) {
         if (client.player == null || client.level == null || enabledMobs.isEmpty()) return null;
         MobEntry mob = enabledMobs.get((int) (Math.random() * enabledMobs.size()));
