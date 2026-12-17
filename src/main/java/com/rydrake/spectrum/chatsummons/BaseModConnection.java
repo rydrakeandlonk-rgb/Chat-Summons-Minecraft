@@ -3,10 +3,10 @@ package com.rydrake.spectrum.chatsummons;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
-import java.awt.Desktop;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -88,8 +88,9 @@ final class BaseModConnection {
                 setStatus("Waiting for Control Center authorisation…");
                 String browserUrl = CONTROL_CENTER_URL + "/?base_mod_pair=" + pairingCode;
                 try {
-                    if (!Desktop.isDesktopSupported()) throw new IllegalStateException("Desktop browser integration is unavailable.");
-                    Desktop.getDesktop().browse(URI.create(browserUrl));
+                    // Use Minecraft's platform opener rather than java.awt.Desktop. This is
+                    // the supported cross-platform launcher path for the active game client.
+                    Util.getPlatform().openUri(URI.create(browserUrl));
                     minecraft.execute(() -> {
                         if (minecraft.player != null) minecraft.player.sendSystemMessage(Component.literal(
                                 "[Spectrum Summons] Opened Control Center. Sign in with the Twitch channel you want to connect."
