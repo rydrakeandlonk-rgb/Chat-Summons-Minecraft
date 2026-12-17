@@ -4,7 +4,7 @@ A client-side Fabric mod for Spectrum stream interactions on Minecraft Java 26.3
 
 ## Current test build
 
-<badge>Not a Twitch-connected release</badge>
+**Important:** This is not a Twitch-connected release.
 
 The first playable test build compiles successfully in GitHub Actions. It currently provides a local keybind test only; Spectrum/Twitch redemption delivery is not connected yet.
 
