@@ -8,8 +8,12 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -41,11 +45,13 @@ public final class ChatSummonsClient implements ClientModInitializer {
             Identifier.fromNamespaceAndPath(MOD_ID, "main")
     );
     private static KeyMapping testSummonKey;
+    private static BaseModConnection connection;
     private static List<MobEntry> enabledMobs = List.of();
 
     @Override
     public void onInitializeClient() {
         enabledMobs = loadMobPool();
+        connection = new BaseModConnection(Minecraft.getInstance(), status -> LOGGER.info("Spectrum connection: {}", status));
         testSummonKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.spectrum_chat_summons.test_summon",
                 InputConstants.Type.KEYBOARD,
@@ -56,6 +62,15 @@ public final class ChatSummonsClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (testSummonKey.consumeClick()) {
                 summonTestMob(client);
+            }
+        });
+
+        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+            if (screen instanceof PauseScreen) {
+                Screens.getWidgets(screen).add(Button.builder(
+                        Component.literal(connection.isConnected() ? "Spectrum: Connected" : "Spectrum: Connect to Twitch"),
+                        button -> client.gui.setScreen(new SpectrumConnectionScreen(screen))
+                ).bounds(scaledWidth / 2 - 100, scaledHeight - 28, 200, 20).build());
             }
         });
 
@@ -146,22 +161,28 @@ public final class ChatSummonsClient implements ClientModInitializer {
         return "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
     }
 
-    private static void summonTestMob(Minecraft client) {
-        if (client.player == null || client.level == null) return;
-        if (enabledMobs.isEmpty()) {
-            client.player.sendSystemMessage(Component.literal(
-                    "[Spectrum Summons] No mobs are enabled. Check config/spectrum-chat-summons/mob-pool.json."
-            ));
-            return;
-        }
+    static BaseModConnection connection() {
+        return connection;
+    }
 
+    private static void summonTestMob(Minecraft client) {
+        String result = executeSummon(client, true);
+        if (result == null && client.player != null) {
+            client.player.sendSystemMessage(Component.literal("[Spectrum Summons] No mobs are enabled or the player is not in a world."));
+        }
+    }
+
+    /** Sends only a locally selected mob command; no Twitch-provided command text is ever executed. */
+    static String executeSummon(Minecraft client, boolean announce) {
+        if (client.player == null || client.level == null || enabledMobs.isEmpty()) return null;
         MobEntry mob = enabledMobs.get((int) (Math.random() * enabledMobs.size()));
-        // The command is assembled only from a validated entity id and locally loaded JSON NBT data.
         client.player.connection.sendCommand("summon " + mob.entity() + " ~ ~1 ~" + mob.nbt());
-        client.player.sendSystemMessage(Component.literal(
-                "[Spectrum Summons] Test summon requested: " + mob.name()
-        ));
-        LOGGER.info("Sent local test summon command for {} ({})", mob.name(), mob.entity());
+        String result = "Summon command sent: " + mob.name();
+        if (announce) {
+            client.player.sendSystemMessage(Component.literal("[Spectrum Summons] " + result));
+            LOGGER.info("Sent local test summon command for {} ({})", mob.name(), mob.entity());
+        }
+        return result;
     }
 
     private record MobEntry(String name, String entity, String nbt) {}
