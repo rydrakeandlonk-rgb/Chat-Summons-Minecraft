@@ -81,7 +81,7 @@ final class BaseModConnection {
                 requestBody.addProperty("game_id", "minecraft-chat-summons");
                 requestBody.addProperty("installation_id", installationId);
                 requestBody.addProperty("protocol_version", 1);
-                requestBody.addProperty("adapter_version", "0.1.0-alpha.3");
+                requestBody.addProperty("adapter_version", "0.1.0-alpha.4");
                 JsonObject started = post(GAME_MODS_URL + "/pair/base-mod/start", requestBody);
                 pairingCode = started.get("pairing_code").getAsString();
                 String connectUrl = started.get("connect_url").getAsString();
