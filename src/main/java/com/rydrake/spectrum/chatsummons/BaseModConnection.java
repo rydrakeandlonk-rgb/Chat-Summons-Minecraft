@@ -123,7 +123,7 @@ final class BaseModConnection {
                     if (response.statusCode() >= 400 && response.statusCode() != 202) {
                         throw new IllegalStateException(string(result, "error", "Pairing was rejected."));
                     }
-                    Thread.sleep(2000);
+                    Thread.sleep(7000);
                 }
                 if (!disconnectedByUser.get()) setStatus("Pairing expired. Please try again.");
             } catch (Exception exception) {
