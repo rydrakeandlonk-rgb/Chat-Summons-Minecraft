@@ -1,6 +1,5 @@
 package com.rydrake.spectrum.chatsummons;
 
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -17,7 +16,6 @@ import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
@@ -32,7 +30,6 @@ public final class ChatSummonsClient implements ClientModInitializer {
     public static final String MOD_ID = "spectrum_chat_summons";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-    private static final Gson GSON = new Gson();
     private static final Pattern ENTITY_ID = Pattern.compile("[a-z0-9_.-]+:[a-z0-9_./-]+");
     private static final Pattern NBT_KEY = Pattern.compile("[A-Za-z0-9._+-]+");
     private static final Pattern NBT_NUMBER = Pattern.compile("[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?");
@@ -146,7 +143,7 @@ public final class ChatSummonsClient implements ClientModInitializer {
             return number;
         }
         String value = element.getAsString();
-        return "\"" + value.replace("\\\\", "\\\\\\\\").replace("\"", "\\\\\"") + "\"";
+        return "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
     }
 
     private static void summonTestMob(Minecraft client) {
