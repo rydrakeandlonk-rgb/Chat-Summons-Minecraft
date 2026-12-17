@@ -43,12 +43,12 @@ final class SpectrumConnectionScreen extends Screen {
         String status = ChatSummonsClient.connection().status();
         graphics.text(font, heading, width / 2 - font.width(heading) / 2, height / 2 - 48, 0xFFFFFF);
         graphics.text(font, status, width / 2 - font.width(status) / 2, height / 2 - 18, 0xD8D8D8);
-        String code = ChatSummonsClient.connection().pairingCode();
-        if (!code.isBlank()) {
-            String pairing = "Pairing code: " + code;
-            graphics.text(font, pairing, width / 2 - font.width(pairing) / 2, height / 2, 0xFFFFB347);
-            String instruction = "Approve this connection in Control Center.";
-            graphics.text(font, instruction, width / 2 - font.width(instruction) / 2, height / 2 + 12, 0xFFBDBDBD);
+        if (!ChatSummonsClient.connection().hasCredential()
+                && !ChatSummonsClient.connection().isConnected()) {
+            String instruction = "Finish signing in to Twitch in your browser.";
+            graphics.text(font, instruction, width / 2 - font.width(instruction) / 2, height / 2 + 2, 0xFFBDBDBD);
+            String returnHint = "This screen will connect automatically.";
+            graphics.text(font, returnHint, width / 2 - font.width(returnHint) / 2, height / 2 + 16, 0xFFBDBDBD);
         }
     }
 
