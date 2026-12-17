@@ -30,6 +30,7 @@ import java.util.function.Consumer;
 final class BaseModConnection {
     static final String GAME_MODS_URL = "https://spectrum-game-mods.rydrakeandlonk.workers.dev";
     static final String CONTROL_CENTER_URL = "https://spectrum-control-center.rydrakeandlonk.workers.dev";
+    static final String MOD_VERSION = "0.1.0-alpha.6";
     private static final Path CONFIG = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir()
             .resolve("spectrum-chat-summons").resolve("connection.json");
     private static final ExecutorService EXECUTOR = Executors.newCachedThreadPool(r -> {
@@ -81,7 +82,7 @@ final class BaseModConnection {
                 requestBody.addProperty("game_id", "minecraft-chat-summons");
                 requestBody.addProperty("installation_id", installationId);
                 requestBody.addProperty("protocol_version", 1);
-                requestBody.addProperty("adapter_version", "0.1.0-alpha.5");
+                requestBody.addProperty("adapter_version", MOD_VERSION);
                 JsonObject started = post(GAME_MODS_URL + "/pair/base-mod/start", requestBody);
                 pairingCode = started.get("pairing_code").getAsString();
                 String connectUrl = started.get("connect_url").getAsString();
@@ -199,7 +200,7 @@ final class BaseModConnection {
                     ? "wss://spectrum-game-mods.rydrakeandlonk.workers.dev/connect/base-mod/" + installationId
                     : suppliedUrl;
             String sessionId = UUID.randomUUID().toString();
-            URI uri = URI.create(base + (base.contains("?") ? "&" : "?") + "session_id=" + sessionId);
+            URI uri = URI.create(base + (base.contains("?") ? "&" : "?") + "session_id=" + sessionId + "&mod_version=" + MOD_VERSION);
             WebSocket connectedSocket = HTTP.newWebSocketBuilder()
                     .connectTimeout(Duration.ofSeconds(20))
                     .header("Authorization", "Bearer " + credential)
