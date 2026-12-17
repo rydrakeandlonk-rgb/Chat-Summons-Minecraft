@@ -35,7 +35,9 @@ final class SpectrumConnectionScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        extractBackground(graphics, mouseX, mouseY, delta);
+        // The pause screen may already have applied the frame's blur. Avoid a second
+        // blur pass here (Minecraft 26.3 throws if blur is requested twice per frame).
+        graphics.fill(0, 0, width, height, 0xC0101010);
         super.extractRenderState(graphics, mouseX, mouseY, delta);
         String heading = title.getString();
         String status = ChatSummonsClient.connection().status();
