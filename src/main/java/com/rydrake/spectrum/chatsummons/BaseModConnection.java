@@ -286,10 +286,24 @@ final class BaseModConnection {
             String outcome = "handled";
             String detail;
             try {
-                detail = ChatSummonsClient.executeSummon(minecraft, false);
+                JsonObject payload = message.has("payload") && message.get("payload").isJsonObject()
+                        ? message.getAsJsonObject("payload") : new JsonObject();
+                JsonObject mob = payload.has("mob") && payload.get("mob").isJsonObject()
+                        ? payload.getAsJsonObject("mob") : new JsonObject();
+                String entity = string(mob, "entity");
+                JsonObject nbt = mob.has("nbt") && mob.get("nbt").isJsonObject()
+                        ? mob.getAsJsonObject("nbt") : new JsonObject();
+                if (!entity.isBlank()) {
+                    detail = ChatSummonsClient.executeSummon(minecraft, entity, nbt);
+                } else if (payload.has("test") && payload.get("test").getAsBoolean()) {
+                    // Backward-compatible Control Center test spawn; live redemptions must include the shared selection.
+                    detail = ChatSummonsClient.executeSummon(minecraft, false);
+                } else {
+                    detail = null;
+                }
                 if (detail == null) {
                     outcome = "failed";
-                    detail = "No player/world or no enabled mobs were available.";
+                    detail = "No valid centrally selected mob or active player/world was available.";
                 } else {
                     processedInstructionIds.add(instructionId);
                     if (processedInstructionIds.size() > 100) processedInstructionIds.remove(processedInstructionIds.iterator().next());
