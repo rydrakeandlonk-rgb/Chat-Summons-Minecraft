@@ -1,5 +1,6 @@
 package com.rydrake.spectrum.chatsummons;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.client.Minecraft;
@@ -17,6 +18,8 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -49,6 +52,8 @@ final class BaseModConnection {
     private volatile String pairingCode = "";
     private volatile String status = "Not connected";
     private volatile WebSocket socket;
+    private final Set<String> processedInstructionIds = ConcurrentHashMap.newKeySet();
+    private final Set<String> inFlightInstructionIds = ConcurrentHashMap.newKeySet();
 
     BaseModConnection(Minecraft minecraft, Consumer<String> statusListener) {
         this.minecraft = minecraft;
@@ -240,11 +245,21 @@ final class BaseModConnection {
             setStatus("Connected to Spectrum");
             return;
         }
+        JsonObject target = message.has("target") && message.get("target").isJsonObject()
+                ? message.getAsJsonObject("target") : new JsonObject();
         if (!"instruction".equals(type) ||
-                !"minecraft-chat-summons".equals(string(message.getAsJsonObject("target"), "game_id")) ||
+                !"minecraft-chat-summons".equals(string(target, "game_id")) ||
+                !installationId.equals(string(target, "installation_id")) ||
+                !broadcasterId.equals(string(target, "broadcaster_user_id")) ||
                 !"minecraft.spawn_mob".equals(string(message, "instruction_type"))) return;
 
         String instructionId = string(message, "instruction_id");
+        if (instructionId.isBlank()) return;
+        if (processedInstructionIds.contains(instructionId)) {
+            sendAcknowledgement(webSocket, instructionId, "handled", "Duplicate instruction delivery ignored; this redemption was already processed.");
+            return;
+        }
+        if (!inFlightInstructionIds.add(instructionId)) return;
         minecraft.execute(() -> {
             String outcome = "handled";
             String detail;
@@ -253,22 +268,31 @@ final class BaseModConnection {
                 if (detail == null) {
                     outcome = "failed";
                     detail = "No player/world or no enabled mobs were available.";
+                } else {
+                    processedInstructionIds.add(instructionId);
+                    saveConfig();
                 }
             } catch (Exception exception) {
                 outcome = "failed";
                 detail = safeMessage(exception);
+            } finally {
+                inFlightInstructionIds.remove(instructionId);
             }
-            JsonObject ack = new JsonObject();
-            ack.addProperty("type", "instruction.ack");
-            ack.addProperty("protocol_version", 1);
-            ack.addProperty("instruction_id", instructionId);
-            ack.addProperty("status", outcome);
-            ack.addProperty("handler", "spectrum-chat-summons");
-            ack.addProperty("handled_at", Instant.now().toString());
-            ack.addProperty("message", detail);
-            try { webSocket.sendText(ack.toString(), true); }
-            catch (Exception exception) { LOGGER_WARN("Could not acknowledge summon instruction: " + safeMessage(exception)); }
+            sendAcknowledgement(webSocket, instructionId, outcome, detail);
         });
+    }
+
+    private void sendAcknowledgement(WebSocket webSocket, String instructionId, String outcome, String detail) {
+        JsonObject ack = new JsonObject();
+        ack.addProperty("type", "instruction.ack");
+        ack.addProperty("protocol_version", 1);
+        ack.addProperty("instruction_id", instructionId);
+        ack.addProperty("status", outcome);
+        ack.addProperty("handler", "spectrum-chat-summons");
+        ack.addProperty("handled_at", Instant.now().toString());
+        ack.addProperty("message", detail);
+        try { webSocket.sendText(ack.toString(), true); }
+        catch (Exception exception) { LOGGER_WARN("Could not acknowledge summon instruction: " + safeMessage(exception)); }
     }
 
     private void loadConfig() {
@@ -278,6 +302,11 @@ final class BaseModConnection {
                 installationId = string(config, "installation_id");
                 credential = string(config, "credential");
                 broadcasterId = string(config, "broadcaster_user_id");
+                if (config.has("processed_instruction_ids") && config.get("processed_instruction_ids").isJsonArray()) {
+                    for (var item : config.getAsJsonArray("processed_instruction_ids")) {
+                        if (item.isJsonPrimitive()) processedInstructionIds.add(item.getAsString());
+                    }
+                }
             }
         } catch (Exception exception) {
             LOGGER_WARN("Could not read connection config: " + safeMessage(exception));
@@ -293,6 +322,9 @@ final class BaseModConnection {
             if (!installationId.isBlank()) config.addProperty("installation_id", installationId);
             if (!credential.isBlank()) config.addProperty("credential", credential);
             if (!broadcasterId.isBlank()) config.addProperty("broadcaster_user_id", broadcasterId);
+            JsonArray processed = new JsonArray();
+            processedInstructionIds.stream().limit(100).forEach(processed::add);
+            config.add("processed_instruction_ids", processed);
             Files.writeString(CONFIG, config.toString(), StandardCharsets.UTF_8);
         } catch (Exception exception) {
             LOGGER_WARN("Could not save connection config: " + safeMessage(exception));
