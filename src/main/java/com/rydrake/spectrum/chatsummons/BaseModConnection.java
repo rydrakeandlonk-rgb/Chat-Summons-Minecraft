@@ -62,6 +62,7 @@ final class BaseModConnection {
 
     String status() { return status; }
     boolean isConnected() { return status.startsWith("Connected"); }
+    boolean hasCredential() { return !credential.isBlank() && !installationId.isBlank(); }
     String pairingCode() { return pairingCode; }
 
     void startPairing() {

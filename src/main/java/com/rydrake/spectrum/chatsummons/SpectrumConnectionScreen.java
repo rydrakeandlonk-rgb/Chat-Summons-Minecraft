@@ -28,9 +28,9 @@ final class SpectrumConnectionScreen extends Screen {
                 Component.literal("Disconnect"),
                 button -> ChatSummonsClient.connection().disconnect()
         ).bounds(center - 100, height / 2 + 48, 200, 20).build());
-        disconnectButton.visible = ChatSummonsClient.connection().isConnected();
+        disconnectButton.visible = ChatSummonsClient.connection().hasCredential();
         disconnectButton.active = disconnectButton.visible;
-        connectButton.active = !ChatSummonsClient.connection().isConnected();
+        connectButton.active = !ChatSummonsClient.connection().hasCredential();
     }
 
     @Override
@@ -52,9 +52,9 @@ final class SpectrumConnectionScreen extends Screen {
 
     @Override
     public void tick() {
-        if (connectButton != null) connectButton.active = !ChatSummonsClient.connection().isConnected();
+        if (connectButton != null) connectButton.active = !ChatSummonsClient.connection().hasCredential();
         if (disconnectButton != null) {
-            disconnectButton.visible = ChatSummonsClient.connection().isConnected();
+            disconnectButton.visible = ChatSummonsClient.connection().hasCredential();
             disconnectButton.active = disconnectButton.visible;
         }
     }
