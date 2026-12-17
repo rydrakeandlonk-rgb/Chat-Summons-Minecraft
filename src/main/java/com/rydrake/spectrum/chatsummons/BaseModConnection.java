@@ -2,10 +2,10 @@ package com.rydrake.spectrum.chatsummons;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
+import java.awt.Desktop;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -81,16 +81,18 @@ final class BaseModConnection {
                 String connectUrl = started.get("connect_url").getAsString();
                 setStatus("Waiting for Control Center authorisation…");
                 String browserUrl = CONTROL_CENTER_URL + "/?base_mod_pair=" + pairingCode;
-                minecraft.execute(() -> {
-                    try {
-                        Util.getPlatform().openUri(URI.create(browserUrl));
+                try {
+                    if (!Desktop.isDesktopSupported()) throw new IllegalStateException("Desktop browser integration is unavailable.");
+                    Desktop.getDesktop().browse(URI.create(browserUrl));
+                    minecraft.execute(() -> {
                         if (minecraft.player != null) minecraft.player.sendSystemMessage(Component.literal(
                                 "[Spectrum Summons] Opened Control Center. Sign in with the Twitch channel you want to connect."
                         ));
-                    } catch (Exception exception) {
-                        LOGGER_WARN("Could not open the browser automatically: " + exception.getMessage());
-                    }
-                });
+                    });
+                } catch (Exception exception) {
+                    LOGGER_WARN("Could not open the browser automatically: " + exception.getMessage());
+                    setStatus("Browser did not open. Visit Control Center manually: " + browserUrl);
+                }
 
                 long deadline = System.currentTimeMillis() + Duration.ofMinutes(10).toMillis();
                 while (System.currentTimeMillis() < deadline && !disconnectedByUser.get()) {

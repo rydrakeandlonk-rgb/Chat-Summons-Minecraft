@@ -9,6 +9,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.components.Button;
@@ -66,9 +67,9 @@ public final class ChatSummonsClient implements ClientModInitializer {
 
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
             if (screen instanceof PauseScreen) {
-                screen.addRenderableWidget(Button.builder(
+                Screens.getWidgets(screen).add(Button.builder(
                         Component.literal(connection.isConnected() ? "Spectrum: Connected" : "Spectrum: Connect to Twitch"),
-                        button -> client.setScreen(new SpectrumConnectionScreen(screen))
+                        button -> client.gui.setScreen(new SpectrumConnectionScreen(screen))
                 ).bounds(scaledWidth / 2 - 100, scaledHeight - 28, 200, 20).build());
             }
         });
