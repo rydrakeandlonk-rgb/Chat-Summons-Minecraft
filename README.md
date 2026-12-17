@@ -4,25 +4,27 @@ A client-side Fabric mod for Spectrum stream interactions on Minecraft Java 26.3
 
 ## Current test build
 
-Version `0.1.0-alpha.3` adds the Minecraft-native Control Center pairing screen and shared Spectrum Base Mod connection. The mod uses the existing Control Center Twitch authorisation flow; it does not contain a separate Twitch OAuth client or application secret.
+Version `0.1.0-alpha.5` adds centrally selected shared mob summons while retaining the Minecraft-native Control Center pairing screen and shared Spectrum Base Mod connection. The mod uses the existing Control Center Twitch authorisation flow; it does not contain a separate Twitch OAuth client or application secret.
 
 The current branch build can pair a Minecraft client, maintain its authenticated Base Mod WebSocket connection, and process typed mob-spawn instructions. Full live redemption testing also requires the matching `spectrum-cloudflare` backend changes to be merged and deployed, the Minecraft EventSub readiness flag to be enabled, and the Channel Points reward to be created through Control Center.
 
-### Configure the mob pool
+### Shared mob pool
 
-On first launch, the mod creates:
+Live Channel Point redemptions use the authoritative shared pool in:
 
-`.minecraft/config/spectrum-chat-summons/mob-pool.json`
+[ spectrum-cloudflare / workers/spectrum-game-mods/src/minecraft-mob-pool.json ](https://github.com/rydrakeandlonk-rgb/spectrum-cloudflare/blob/main/workers/spectrum-game-mods/src/minecraft-mob-pool.json)
 
-Edit this file to control the random summon pool:
+- Set `"enabled": false` to remove an entry from the pool for every connected channel.
+- Each entry has an entity identifier and display name.
+- Optional `"nbt"` objects add entity data, including the temperate, cold, and warm cow variants.
+- Add another entry to give a mob or variant additional weight in the random selection.
+- The Game Mods Worker selects one entry per redemption and sends the same selection to every eligible connected installation.
 
-- Set `"enabled": false` to exclude an entry, or `true` to include it.
-- Each entry has an entity identifier and a display name.
-- Optional `"nbt"` objects add entity data. For example, the three cow entries select temperate, cold, and warm variants.
-- Add another entry to give a mob multiple chances/variants in the random pool.
-- The mod reads the file when Minecraft starts; restart the client after editing it.
+Changes to the shared JSON take effect after the Game Mods Worker is redeployed. No mod JAR update is required for ordinary pool edits.
 
-NBT is represented as ordinary JSON values in this file and converted to Minecraft SNBT by the mod. Do not put command text in the file.
+The local `.minecraft/config/spectrum-chat-summons/mob-pool.json` is retained only for the **K-key local test summon**. It does not affect live Twitch redemptions.
+
+NBT is represented as ordinary JSON values and converted to Minecraft SNBT by the mod. Do not put command text in either pool file.
 
 ### Connect to Spectrum
 

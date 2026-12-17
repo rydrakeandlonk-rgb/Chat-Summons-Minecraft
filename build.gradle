@@ -2,7 +2,7 @@ plugins {
     id 'net.fabricmc.fabric-loom' version '1.18-SNAPSHOT'
 }
 
-version = '0.1.0-alpha.4'
+version = '0.1.0-alpha.5'
 group = 'com.rydrake.spectrum'
 
 base {
