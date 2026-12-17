@@ -1,12 +1,13 @@
 package com.rydrake.spectrum.chatsummons;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -30,14 +31,18 @@ public final class ChatSummonsClient implements ClientModInitializer {
     );
 
     private static final Random RANDOM = new Random();
+    private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
+            Identifier.fromNamespaceAndPath(MOD_ID, "main")
+    );
     private static KeyMapping testSummonKey;
 
     @Override
     public void onInitializeClient() {
-        testSummonKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+        testSummonKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.spectrum_chat_summons.test_summon",
-                GLFW.GLFW_KEY_K,
-                "category.spectrum_chat_summons"
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_K,
+                CATEGORY
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -53,9 +58,9 @@ public final class ChatSummonsClient implements ClientModInitializer {
         if (client.player == null || client.level == null) return;
 
         String mob = ALLOWED_MOBS.get(RANDOM.nextInt(ALLOWED_MOBS.size()));
-        // The command is constructed locally from a fixed allowlist; external text is never executed.
+        // Constructed locally from a fixed allowlist; external text is never executed.
         client.player.connection.sendCommand("summon " + mob + " ~ ~1 ~");
-        client.gui.getChat().addMessage(Component.literal(
+        client.player.sendSystemMessage(Component.literal(
                 "[Spectrum Summons] Test summon requested: " + mob
         ));
         LOGGER.info("Sent local test summon command for {}", mob);
