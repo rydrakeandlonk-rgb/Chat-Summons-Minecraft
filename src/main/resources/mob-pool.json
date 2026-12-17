@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "description": "Edit enabled to control the random summon pool. NBT is written as JSON and converted to Minecraft SNBT by the mod.",
+  "mobs": [
+    { "name": "Allay", "entity": "minecraft:allay", "enabled": true },
+    { "name": "Armadillo", "entity": "minecraft:armadillo", "enabled": true },
+    { "name": "Axolotl", "entity": "minecraft:axolotl", "enabled": true },
+    { "name": "Bee", "entity": "minecraft:bee", "enabled": true },
+    { "name": "Cat", "entity": "minecraft:cat", "enabled": true },
+    { "name": "Chicken", "entity": "minecraft:chicken", "enabled": true },
+    { "name": "Cow (Temperate)", "entity": "minecraft:cow", "enabled": true, "nbt": { "variant": "minecraft:temperate" } },
+    { "name": "Cow (Cold)", "entity": "minecraft:cow", "enabled": true, "nbt": { "variant": "minecraft:cold" } },
+    { "name": "Cow (Warm)", "entity": "minecraft:cow", "enabled": true, "nbt": { "variant": "minecraft:warm" } },
+    { "name": "Creeper", "entity": "minecraft:creeper", "enabled": true },
+    { "name": "Fox", "entity": "minecraft:fox", "enabled": true },
+    { "name": "Frog", "entity": "minecraft:frog", "enabled": true },
+    { "name": "Goat", "entity": "minecraft:goat", "enabled": true },
+    { "name": "Llama", "entity": "minecraft:llama", "enabled": true },
+    { "name": "Mooshroom", "entity": "minecraft:mooshroom", "enabled": true },
+    { "name": "Ocelot", "entity": "minecraft:ocelot", "enabled": true },
+    { "name": "Panda", "entity": "minecraft:panda", "enabled": true },
+    { "name": "Pig", "entity": "minecraft:pig", "enabled": true },
+    { "name": "Rabbit", "entity": "minecraft:rabbit", "enabled": true },
+    { "name": "Sheep", "entity": "minecraft:sheep", "enabled": true },
+    { "name": "Slime", "entity": "minecraft:slime", "enabled": true },
+    { "name": "Snow Golem", "entity": "minecraft:snow_golem", "enabled": true },
+    { "name": "Spider", "entity": "minecraft:spider", "enabled": true },
+    { "name": "Squid", "entity": "minecraft:squid", "enabled": true },
+    { "name": "Turtle", "entity": "minecraft:turtle", "enabled": true },
+    { "name": "Wolf", "entity": "minecraft:wolf", "enabled": true }
+  ]
+}
