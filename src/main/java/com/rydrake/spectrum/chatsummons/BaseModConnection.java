@@ -3,8 +3,8 @@ package com.rydrake.spectrum.chatsummons;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import java.awt.Desktop;
 import net.minecraft.network.chat.Component;
 
 import java.net.URI;
@@ -88,9 +88,7 @@ final class BaseModConnection {
                 setStatus("Waiting for Control Center authorisation…");
                 String browserUrl = CONTROL_CENTER_URL + "/?base_mod_pair=" + pairingCode;
                 try {
-                    // Use Minecraft's platform opener rather than java.awt.Desktop. This is
-                    // the supported cross-platform launcher path for the active game client.
-                    Util.getPlatform().openUri(URI.create(browserUrl));
+                    openBrowser(browserUrl);
                     minecraft.execute(() -> {
                         if (minecraft.player != null) minecraft.player.sendSystemMessage(Component.literal(
                                 "[Spectrum Summons] Opened Control Center. Sign in with the Twitch channel you want to connect."
@@ -135,6 +133,29 @@ final class BaseModConnection {
                 pairingCode = "";
             }
         });
+    }
+
+    private static void openBrowser(String browserUrl) throws Exception {
+        URI uri = URI.create(browserUrl);
+        if (Desktop.isDesktopSupported()) {
+            try {
+                Desktop.getDesktop().browse(uri);
+                return;
+            } catch (Exception exception) {
+                LOGGER_WARN("Desktop browser launch failed; trying the operating-system opener: " + exception.getMessage());
+            }
+        }
+
+        String os = System.getProperty("os.name", "").toLowerCase();
+        ProcessBuilder opener;
+        if (os.contains("win")) {
+            opener = new ProcessBuilder("rundll32", "url.dll,FileProtocolHandler", browserUrl);
+        } else if (os.contains("mac")) {
+            opener = new ProcessBuilder("open", browserUrl);
+        } else {
+            opener = new ProcessBuilder("xdg-open", browserUrl);
+        }
+        opener.start();
     }
 
     void disconnect() {
